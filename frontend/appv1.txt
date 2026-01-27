@@ -1,0 +1,158 @@
+import { useState } from "react";
+import { getRecommendations } from "./api";
+
+function getChampionIcon(champion) {
+  return `https://ddragon.leagueoflegends.com/cdn/14.1.1/img/champion/${champion}.png`;
+}
+
+export default function App() {
+  const [riotId, setRiotId] = useState("");
+  const [role, setRole] = useState("MID");
+  const [error, setError] = useState("");
+  const [response, setResponse] = useState(null);
+  const [loading, setLoading] = useState(false);
+
+  async function handleSubmit(e) {
+    e.preventDefault();
+
+    if(!riotId.includes("#")) {
+      setError("Please enter a valid Riot ID (e.g. Name#NA1)");
+      return;
+    }
+
+    setError("");
+    setLoading(true);
+    setResponse(null);
+
+    try {
+      const data = await getRecommendations(riotId, role);
+      setResponse(data);
+    } catch (err) {
+      setError(err.message || "Failed to fetch recommendations");
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  return (
+    <div className="min-h-screen bg-gray-900 text-white">
+      <div className="max-w-5xl mx-auto p-6">
+        <Header />
+
+        <main className="mt-8">
+          <Form
+            riotId={riotId}
+            setRiotId={setRiotId}
+            role={role}
+            setRole={setRole}
+            error={error}
+            onSubmit={handleSubmit}
+          />
+          
+          {loading && (
+            <p className="mt-6 text-gray-400">
+              Analyzing matches...
+            </p>
+          )}
+
+          {response && (
+            <div className="mt-8">
+              <h2 className="text-xl font-semibold mb-2">
+                Recommended Champions
+              </h2>
+
+              <p className="text-gray-400 mb-4">
+                Based on {response.matches_analyzed} recent games
+              </p>
+
+              <div className="space-y-3">
+                {response.recommendations.map((champ,i) =>(
+                  <div
+                    key={i}
+                    className="bg-gray-800 p-4 rounded flex justify-between items-center"
+                  >
+                    <span className="font-medium">
+                      {champ.champion}
+                    </span>
+
+                    <span className="text-blue-400 font-semibold">
+                      {Math.round(champ.predicted_winrate*100)}%
+                    </span>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+        </main>
+      </div>
+    </div>
+  );
+}
+
+function Header(){
+  return (
+    <header className="border-b border-gray-700 pb-4">
+      <h1 className="text-3xl font-bold text-blue-400">
+        League Champion Recommender
+      </h1>
+      <p className="text-gray-400 mt-1">
+        ML-powered champion suggestions based on your playstyle
+      </p>
+    </header>
+  );
+}
+
+function Form({ riotId, setRiotId, role, setRole, error, onSubmit}) {
+  return (
+    <form
+      onSubmit={onSubmit}
+      className="bg-gray-800 p-6 rounded-lg flex flex-col gap-4 max-w-md"
+    >
+      <div>
+        <label className="block text-sm text-gray-300 mb-1">
+          Riot ID
+        </label>
+        <input
+          type="text"
+          value={riotId}
+          onChange={(e) => setRiotId(e.target.value)}
+          placeholder="SummonerName#NA1"
+          className="w-full p-2 rounded bg-gray-900 border border-gray-700 focus:outline-none focus:ring-2 focus:ring-blue-500"
+        />
+        <p className="text-xs text-gray-400 mt-1">
+          Example: Faker#KR1
+        </p>
+      </div>
+
+      <div>
+        <label className="block text-sm text-gray-300 mb-1">
+          Role
+        </label>
+        <select
+          value={role}
+          onChange={(e) => setRole(e.target.value)}
+          className="w-full p-2 rounded bg-gray-900 border border-gray-700"
+        >
+          <option value= "TOP">Top</option>
+          <option value= "JUNGLE">Jungle</option>
+          <option value= "MID">Mid</option>
+          <option value= "ADC">ADC</option>
+          <option value= "SUPPORT">Support</option>
+        </select>
+      </div>
+
+      {error && (
+        <p className="text-red-400 text-sm">
+          {error}
+        </p>
+      )}
+
+      <button
+        type="submit"
+        className="bg-blue-600 hover:bg-blue-700 transition px-4 py-2 rounded font-semibold"
+      >
+        Get Recommendations
+      </button>
+    </form>
+  );
+}
