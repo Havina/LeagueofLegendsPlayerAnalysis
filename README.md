@@ -1,4 +1,4 @@
-# League of Legends Champion Recommender
+# League of Legends Player Analysis
 
 ![License](https://img.shields.io/badge/license-MIT-blue.svg) ![React](https://img.shields.io/badge/frontend-React-61DAFB.svg) ![Python](https://img.shields.io/badge/backend-FastAPI-009688.svg) ![ML](https://img.shields.io/badge/model-RandomForest-orange.svg)
 
